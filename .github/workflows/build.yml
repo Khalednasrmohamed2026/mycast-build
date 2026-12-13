@@ -1,0 +1,91 @@
+name: Build MyCast (IPK + APK)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  ipk:
+    name: Build webOS .ipk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Create icons and download qrcode.min.js
+        working-directory: my-cast-tv
+        run: node setup_assets.js
+
+      - name: Verify qrcode.min.js is not empty
+        working-directory: my-cast-tv
+        run: test "$(wc -c < app/qrcode.min.js)" -gt 2000
+
+      - name: Install webOS CLI
+        run: npm install -g @webos-tools/cli
+
+      - name: Package
+        working-directory: my-cast-tv
+        run: |
+          mkdir -p dist
+          ares-package ./app ./service -o ./dist
+          ls -la dist
+          ls dist/*.ipk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mycast-ipk
+          path: my-cast-tv/dist/*.ipk
+          if-no-files-found: error
+
+  apk:
+    name: Build Android .apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Flutter project
+        run: flutter create my_cast_mobile --org com.mycast
+
+      - name: Apply project files (pubspec, manifest, main.dart)
+        run: |
+          cp -r overlay/. my_cast_mobile/
+          rm -rf my_cast_mobile/test
+
+      - name: Set minSdk = 23
+        working-directory: my_cast_mobile
+        run: |
+          for f in android/app/build.gradle.kts android/app/build.gradle; do
+            if [ -f "$f" ]; then
+              sed -i -E 's/minSdk(Version)?[ =]+flutter\.minSdkVersion/minSdk = 23/' "$f"
+              echo "== $f"; grep -n "minSdk" "$f"
+              grep -q "minSdk = 23" "$f" || { echo "minSdk patch did not apply"; exit 1; }
+            fi
+          done
+
+      - name: Get packages
+        working-directory: my_cast_mobile
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: my_cast_mobile
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mycast-apk
+          path: my_cast_mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
