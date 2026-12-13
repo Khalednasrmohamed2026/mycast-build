@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyCast TV</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0d1117;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #qr-screen {
+      text-align: center;
+      background: #161b22;
+      padding: 40px 56px;
+      border-radius: 24px;
+      border: 2px solid #30363d;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    #qr-screen h1 {
+      margin: 0 0 10px 0;
+      font-size: 36px;
+      color: #58a6ff;
+    }
+    #qr-screen p {
+      margin: 0 0 24px 0;
+      font-size: 22px;
+      color: #c9d1d9;
+    }
+    #qrcode-wrapper {
+      display: inline-block;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    #address-text {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #3fb950;
+      direction: ltr;
+    }
+    #error-text {
+      color: #f85149;
+      font-size: 20px;
+      margin-top: 12px;
+    }
+    #video-player, #image-viewer {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background: #000000;
+    }
+    #audio-box {
+      display: none;
+      text-align: center;
+      font-size: 32px;
+      color: #58a6ff;
+    }
+  </style>
+</head>
+<body>
+  <div id="qr-screen">
+    <h1>MyCast TV</h1>
+    <p>افتح تطبيق الموبايل واعمل Scan للكود للبث على الشاشة</p>
+    <div id="qrcode-wrapper">
+      <div id="qrcode"></div>
+    </div>
+    <div id="address-text">جاري تشغيل السيرفر...</div>
+    <div id="error-text"></div>
+  </div>
+
+  <video id="video-player" controls autoplay></video>
+  <img id="image-viewer" alt="Cast Image" />
+  <div id="audio-box">
+    <div>جاري تشغيل الصوت...</div>
+    <audio id="audio-player" controls autoplay style="margin-top:20px; width:500px;"></audio>
+  </div>
+
+  <script src="qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "id": "com.mycast.tvreceiver.service",
+  "description": "MyCast Local Receiver Service",
+  "services": [
+    {
+      "name": "com.mycast.tvreceiver.service",
+      "description": "Receives cast commands from mobile app",
+      "commands": [
+        {
+          "name": "start",
+          "description": "Start LAN HTTP server",
+          "public": true
+        }
+      ]
+    }
+  ]
+}

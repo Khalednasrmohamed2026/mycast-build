@@ -1,0 +1,17 @@
+{
+  "id": "com.mycast.tvreceiver",
+  "version": "1.0.0",
+  "vendor": "MyCast",
+  "type": "web",
+  "main": "index.html",
+  "title": "MyCast TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0d1117",
+  "disableBackHistoryAPI": true,
+  "requiredPermissions": [
+    "time.query",
+    "activity.operation",
+    "internet"
+  ]
+}
